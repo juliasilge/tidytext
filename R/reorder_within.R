@@ -59,7 +59,7 @@ reorder_within <- function(x, by, within, fun = mean, sep = "___", ...) {
   }
 
   new_x <- do.call(paste, c(list(x, sep = sep), within))
-  stats::reorder(new_x, by, FUN = fun)
+  stats::reorder(new_x, by, FUN = fun, ...)
 }
 
 #' @rdname reorder_within

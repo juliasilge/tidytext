@@ -59,3 +59,13 @@ test_that("Can make a multi-facet plot", {
   expect_s3_class(p, "ggplot")
   expect_doppelganger("reordered multi-facet boxplot", p)
 })
+
+test_that("reorder_within passes ... to stats::reorder", {
+  x <- c("a", "a", "b", "b")
+  by <- c(1, NA, 5, 5)
+  within <- c("g1", "g1", "g1", "g1")
+
+  reordered <- reorder_within(x, by, within, na.rm = TRUE, order = TRUE)
+  expect_true(is.ordered(reordered))
+  expect_equal(levels(reordered), c("a___g1", "b___g1"))
+})
