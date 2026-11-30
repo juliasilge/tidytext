@@ -69,3 +69,32 @@ test_that("reorder_within passes ... to stats::reorder", {
   expect_true(is.ordered(reordered))
   expect_equal(levels(reordered), c("a___g1", "b___g1"))
 })
+
+test_that("reorder_within preserves NA values in x", {
+  x <- c("b", NA, "a")
+  by <- c(10, 5, 1)
+  within <- c("g1", "g1", "g1")
+
+  reordered <- reorder_within(x, by, within)
+  expect_equal(is.na(reordered), c(FALSE, TRUE, FALSE))
+  expect_equal(levels(reordered), c("a___g1", "b___g1"))
+})
+
+test_that("reorder_func handles regex metacharacters in sep and empty facets", {
+  expect_equal(
+    reorder_func(c("a|g1", "b|g2"), sep = "|"),
+    c("a", "b")
+  )
+  expect_equal(
+    reorder_func(c("a$$g1", "b$$g2"), sep = "$$"),
+    c("a", "b")
+  )
+  expect_equal(
+    reorder_func(c("a+++g1", "b+++"), sep = "+++"),
+    c("a", "b")
+  )
+  expect_equal(
+    reorder_func(c("a___", "b___g1", NA_character_)),
+    c("a", "b", NA_character_)
+  )
+})

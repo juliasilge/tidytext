@@ -59,6 +59,7 @@ reorder_within <- function(x, by, within, fun = mean, sep = "___", ...) {
   }
 
   new_x <- do.call(paste, c(list(x, sep = sep), within))
+  new_x[is.na(x)] <- NA_character_
   stats::reorder(new_x, by, FUN = fun, ...)
 }
 
@@ -93,6 +94,12 @@ scale_y_reordered <- function(..., labels = reorder_func, sep = deprecated()) {
 #' @rdname reorder_within
 #' @export
 reorder_func <- function(x, sep = "___") {
-  reg <- paste0(sep, ".+$")
-  gsub(reg, "", x)
+  x <- as.character(x)
+  if (is.na(sep) || !nzchar(sep)) {
+    return(x)
+  }
+  pos <- regexpr(sep, x, fixed = TRUE)
+  matched <- !is.na(pos) & pos > 0L
+  x[matched] <- substr(x[matched], 1L, pos[matched] - 1L)
+  x
 }
