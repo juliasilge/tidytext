@@ -2,6 +2,8 @@
 
 * Switched package examples, documentation, etc to use R's native pipe (#249)
 
+* `reorder_within()` now passes `...` to `reorder()` and keeps `NA` values, and `reorder_func()` now treats `sep` as a literal string instead of a regular expression, thanks to @JonathanLStoff (#256)
+
 # tidytext 0.4.3
 
 * Updated package anchors in roxygen comments
