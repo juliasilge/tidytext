@@ -98,3 +98,37 @@ test_that("reorder_func handles regex metacharacters in sep and empty facets", {
     c("a", "b", NA_character_)
   )
 })
+
+test_that("reorder_within gives NA when a within value is NA", {
+  reordered <- reorder_within(c("a", "b", "c"), c(1, 2, 3), c(NA, "g1", "g1"))
+  expect_equal(is.na(reordered), c(TRUE, FALSE, FALSE))
+  expect_equal(levels(reordered), c("b___g1", "c___g1"))
+
+  reordered <- reorder_within(
+    c("a", "b", "c"),
+    c(1, 2, 3),
+    list(c("g1", "g1", "g1"), c("h1", NA, "h1"))
+  )
+  expect_equal(is.na(reordered), c(FALSE, TRUE, FALSE))
+})
+
+test_that("reorder_within warns when x contains sep", {
+  expect_warning(
+    reorder_within(c("foo___bar", "baz"), c(1, 2), c("g1", "g1")),
+    "contain"
+  )
+  expect_no_warning(
+    reorder_within(c("foo___bar", "baz"), c(1, 2), c("g1", "g1"), sep = "|")
+  )
+})
+
+test_that("sep must be a single string", {
+  expect_snapshot(error = TRUE, reorder_func("a___b", sep = c("_", "__")))
+  expect_snapshot(error = TRUE, reorder_func("a___b", sep = NULL))
+  expect_snapshot(error = TRUE, reorder_func("a___b", sep = NA_character_))
+  expect_snapshot(
+    error = TRUE,
+    reorder_within("a", 1, "g1", sep = c("_", "__"))
+  )
+  expect_equal(reorder_func("a___b", sep = ""), "a___b")
+})

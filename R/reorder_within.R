@@ -16,8 +16,12 @@
 #' ordering. By default, mean.
 #' @param labels Function to transform the labels of
 #' [ggplot2::scale_x_discrete()], by default `reorder_func`.
-#' @param sep Separator to distinguish `by` and `within`. You may want to set this
-#' manually if ___ can exist within one of your labels.
+#' @param sep Separator to distinguish `x` and `within`, as a single string.
+#' It is matched literally, not as a regular expression. Values of `x` must not
+#' contain `sep`, because `reorder_func()` cuts each label at the first `sep`;
+#' `reorder_within()` warns if they do. Set `sep` to another string in that case.
+#' `reorder_func()` removes everything from the first `sep` onward, including a
+#' trailing `sep` with nothing after it (as made by an empty `within` value).
 #' @param ... In `reorder_within` arguments passed on to
 #' [reorder()]. In the scale functions, extra arguments passed on to
 #' [ggplot2::scale_x_discrete()] or [ggplot2::scale_y_discrete()].
@@ -58,8 +62,19 @@ reorder_within <- function(x, by, within, fun = mean, sep = "___", ...) {
     within <- list(within)
   }
 
+  check_sep(sep)
+  x_chr <- as.character(x)
+  if (nzchar(sep) && any(grepl(sep, x_chr, fixed = TRUE))) {
+    cli::cli_warn(c(
+      "Some values of {.arg x} contain {.arg sep} ({.val {sep}}).",
+      "i" = "Their labels will be cut short by {.fn reorder_func}.",
+      "i" = "Use a different {.arg sep}."
+    ))
+  }
+
   new_x <- do.call(paste, c(list(x, sep = sep), within))
-  new_x[is.na(x)] <- NA_character_
+  missing <- Reduce(`|`, lapply(within, is.na), is.na(x))
+  new_x[missing] <- NA_character_
   stats::reorder(new_x, by, FUN = fun, ...)
 }
 
@@ -94,12 +109,23 @@ scale_y_reordered <- function(..., labels = reorder_func, sep = deprecated()) {
 #' @rdname reorder_within
 #' @export
 reorder_func <- function(x, sep = "___") {
+  check_sep(sep)
   x <- as.character(x)
-  if (is.na(sep) || !nzchar(sep)) {
+  if (!nzchar(sep)) {
     return(x)
   }
   pos <- regexpr(sep, x, fixed = TRUE)
   matched <- !is.na(pos) & pos > 0L
   x[matched] <- substr(x[matched], 1L, pos[matched] - 1L)
   x
+}
+
+check_sep <- function(sep, call = rlang::caller_env()) {
+  if (!is.character(sep) || length(sep) != 1 || is.na(sep)) {
+    cli::cli_abort(
+      "{.arg sep} must be a single string, not {.obj_type_friendly {sep}}.",
+      call = call
+    )
+  }
+  invisible(sep)
 }

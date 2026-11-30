@@ -31,8 +31,12 @@ variables.}
 \item{fun}{Function to perform within each subset to determine the resulting
 ordering. By default, mean.}
 
-\item{sep}{Separator to distinguish \code{by} and \code{within}. You may want to set this
-manually if ___ can exist within one of your labels.}
+\item{sep}{Separator to distinguish \code{x} and \code{within}, as a single string.
+It is matched literally, not as a regular expression. Values of \code{x} must not
+contain \code{sep}, because \code{reorder_func()} cuts each label at the first \code{sep};
+\code{reorder_within()} warns if they do. Set \code{sep} to another string in that case.
+\code{reorder_func()} removes everything from the first \code{sep} onward, including a
+trailing \code{sep} with nothing after it (as made by an empty \code{within} value).}
 
 \item{...}{In \code{reorder_within} arguments passed on to
 \code{\link[=reorder]{reorder()}}. In the scale functions, extra arguments passed on to
